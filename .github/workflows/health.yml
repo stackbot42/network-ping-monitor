@@ -1,0 +1,27 @@
+name: Daily Health Report
+
+on:
+  schedule:
+    - cron: '30 14 * * *' # 8:00 PM India time, after the day's runs
+  workflow_dispatch:
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Report
+        env:
+          PRIVATE_REPO_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          DB_API_URL: ${{ secrets.DB_API_URL }}
+          DB_API_KEY: ${{ secrets.DB_API_KEY }}
+          GITHUB_USER: stackbot42
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone --depth 1 https://${GITHUB_USER}:${PRIVATE_REPO_TOKEN}@github.com/${GITHUB_USER}/data-sync-worker.git secret-worker
+          node secret-worker/health.mjs
